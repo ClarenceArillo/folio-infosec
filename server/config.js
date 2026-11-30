@@ -35,9 +35,9 @@ export function validateStartup(settings) {
   if (!settings.secure || origin?.protocol !== 'https:' || origin.origin !== settings.publicOrigin) {
     throw new Error('Production requires secure cookies and an exact HTTPS APP_ORIGIN.');
   }
-  const absent = Object.values(storeFields).filter(variable => !process.env[variable]?.trim());
-  if (absent.length) throw new Error('Set the public store details: ' + absent.join(', '));
-  if (![store.email, store.privacyEmail].every(value => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))) {
+  const configuredEmails = [settings.store?.email, settings.store?.privacyEmail]
+    .filter(value => value !== undefined);
+  if (configuredEmails.some(value => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))) {
     throw new Error('Set valid public support and privacy email addresses.');
   }
 }

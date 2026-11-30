@@ -15,11 +15,11 @@ Deploy the frontend and API as one Node service behind HTTPS. The Dockerfile bui
 | COOKIE_SECURE | true |
 | TRUST_PROXY | 1 only when every request passes through one trusted ingress that overwrites forwarding headers. Otherwise leave 0 and configure request throttling at the ingress. |
 | MONGODB_URI | Secret connection string for a separate production MongoDB replica set or sharded cluster. Use TLS, narrowly scoped credentials, encrypted backups and restricted network access. |
-| STORE_LEGAL_NAME, STORE_ADDRESS | Public legal merchant name and business address |
-| STORE_SUPPORT_EMAIL, STORE_SUPPORT_PHONE | Monitored public support details |
-| STORE_PRIVACY_EMAIL | Monitored contact for data rights requests |
-| STORE_RETENTION_NOTICE | Public retention periods and criteria for account, order and backup data. Match actual operations. |
-| STORE_DELIVERY_NOTICE | Public service area, estimated dispatch and delivery, and returns procedure. Keep this consistent with the charges shown at checkout. |
+| STORE_LEGAL_NAME, STORE_ADDRESS | Optional public legal merchant name and business address |
+| STORE_SUPPORT_EMAIL, STORE_SUPPORT_PHONE | Optional monitored public support details |
+| STORE_PRIVACY_EMAIL | Optional monitored contact for data rights requests |
+| STORE_RETENTION_NOTICE | Optional public retention periods and criteria for account, order and backup data. Match actual operations. |
+| STORE_DELIVERY_NOTICE | Optional public service area, estimated dispatch and delivery, and returns procedure. Keep this consistent with the charges shown at checkout. |
 | ADMIN_NAME, ADMIN_EMAIL, ADMIN_PASSWORD | Provisioning-job settings. Supply a strong unique password through the host secret manager. |
 
 Do not put credentials in the Docker build context or a Vite variable. The Docker context excludes dotenv files. Reject direct inbound traffic when trusting a proxy. Start with one instance or use shared limits at the ingress. The application stores its per-IP API and authentication counters in each process's memory.
