@@ -15,6 +15,11 @@ Add these in Vercel Project Settings, Environment Variables, for Production.
 | APP_ORIGIN | Your exact production origin, e.g. https://folio-yourname.vercel.app, without a trailing slash |
 | COOKIE_SECURE | true |
 | TRUST_PROXY | 1 for the Vercel ingress |
+
+Set any of these optional variables to publish the corresponding store details.
+
+| Name | Value |
+| --- | --- |
 | STORE_LEGAL_NAME | Actual public operator name |
 | STORE_ADDRESS | Actual public business address |
 | STORE_SUPPORT_EMAIL | Monitored support email |
@@ -23,7 +28,7 @@ Add these in Vercel Project Settings, Environment Variables, for Production.
 | STORE_RETENTION_NOTICE | Actual retention periods and criteria |
 | STORE_DELIVERY_NOTICE | Service area, timing and returns procedure |
 
-Do not prefix database credentials with VITE_. Host and port are managed by Vercel. ADMIN_* credentials are only needed for local or one-time account provisioning. Production startup rejects missing store details and insecure cookie configuration.
+Do not prefix database credentials with VITE_. Host and port are managed by Vercel. ADMIN_* credentials are only needed for local or one-time account provisioning. Production requires secure cookies and an exact HTTPS origin.
 
 Use the domain shown by Vercel for APP_ORIGIN, then redeploy after changing variables. A preview domain needs its own exact origin and a separate staging database for meaningful signup and checkout testing. Keep preview deployment protection enabled.
 
