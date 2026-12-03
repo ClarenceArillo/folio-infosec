@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Bookmark, ChevronLeft, ChevronRight, SlidersHorizontal } from 'lucide-react';
+import { Bookmark, ChevronLeft, ChevronRight, ShoppingCart, SlidersHorizontal } from 'lucide-react';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { api, RequestError, useResource } from './api';
 import { useAccount } from './account';
@@ -207,7 +207,9 @@ export function Detail() {
             action.run(() => api('/cart/items', { method: 'POST', body: { book: id, quantity } }), 'Added to your cart.');
           }}>
             <Field name="quantity" label="Quantity" type="number" min={1} max={Math.min(book.stock, 99)} defaultValue={1} required error={action.error?.fields.quantity} />
-            <button className="button" aria-disabled={action.pending}>{action.pending ? 'Adding…' : 'Add to cart'}</button>
+            <button className="button" aria-disabled={action.pending}>
+              <ShoppingCart size={18} aria-hidden="true" />{action.pending ? 'Adding…' : 'Add to cart'}
+            </button>
           </form>}
           {book.stock > 0 && !user && <Link className="button" to="/login" state={{ returnTo: location.pathname, required: true }}>Sign in to add to cart</Link>}
           <Feedback error={action.error} notice={action.notice} />
