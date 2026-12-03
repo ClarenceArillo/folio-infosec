@@ -1,10 +1,11 @@
 import { Component, useLayoutEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Search, ShoppingBag, UserRound } from 'lucide-react';
+import { Heart, Search, ShoppingBag, UserRound } from 'lucide-react';
 import { BrowserRouter, Link, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from './api';
 import { AccountProvider, AuthPage, Guard, ProfilePage, useAccount } from './account';
-import { Catalog, Detail, Home } from './catalog';
+import { Catalog, Detail, Favorites, Home } from './catalog';
+import { FavoritesProvider } from './favorites';
 import { CartPage, Checkout, OrderDetail, Orders } from './purchase';
 import { BookEditor, CategoryEditor, Dashboard, ManageBooks, ManageCategories } from './admin';
 import { Feedback, Heading, useAction } from './shared';
@@ -73,12 +74,13 @@ function Frame() {
         <Link className="brand" to="/" aria-label="Folio home"><span className="brand-mark" aria-hidden="true"><i /><i /><i /></span>folio</Link>
         <nav className="main-nav" aria-label="Store">
           <NavLink to="/" end>Home</NavLink><NavLink to="/catalog">Catalog</NavLink>
-          {account.user?.role === 'admin' && <NavLink to="/admin">Admin</NavLink>}
-          {account.user?.role === 'customer' && <NavLink to="/orders">Orders</NavLink>}
+          <NavLink to="/favorites"><Heart size={17} aria-hidden="true" />Favorites</NavLink>
         </nav>
         {!pathname.startsWith('/admin') && <StoreSearch />}
         <nav className="account-nav" aria-label="Account">
           {account.user ? <>
+            {account.user.role === 'admin' && <NavLink to="/admin">Admin</NavLink>}
+            {account.user.role === 'customer' && <NavLink to="/orders">Orders</NavLink>}
             {account.user.role === 'customer' && <NavLink to="/cart"><ShoppingBag size={17} aria-hidden="true" /> Cart</NavLink>}
             <NavLink to="/profile">Profile</NavLink>
             <button className="button text" aria-disabled={action.pending} onClick={signOut}>{action.pending ? 'Signing out…' : 'Sign out'}</button>
@@ -108,10 +110,11 @@ function AdminFrame() {
   </>;
 }
 function App() {
-  return <BrowserRouter><AccountProvider><Routes>
+  return <BrowserRouter><AccountProvider><FavoritesProvider><Routes>
     <Route element={<Frame />}>
       <Route index element={<Home />} />
       <Route path="catalog" element={<Catalog />} />
+      <Route path="favorites" element={<Favorites />} />
       <Route path="books/:id" element={<Detail />} />
       <Route path="login" element={<AuthPage key="login" />} />
       <Route path="register" element={<AuthPage key="register" register />} />
@@ -140,7 +143,7 @@ function App() {
       </Route>
       <Route path="*" element={<><Heading title="Page not found" /><Link to="/catalog">Browse the catalog</Link></>} />
     </Route>
-  </Routes></AccountProvider></BrowserRouter>;
+  </Routes></FavoritesProvider></AccountProvider></BrowserRouter>;
 }
 class AppErrorBoundary extends Component {
   state = { failed: false };

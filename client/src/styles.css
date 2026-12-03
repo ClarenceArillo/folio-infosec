@@ -208,7 +208,13 @@ footer { border-block-start: 1px solid var(--line); padding-block: 1.1rem; color
 .home-section .shelf-select { display: none; }
 .book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr)); gap: 1.8rem 1.15rem; }
 .home-section .book-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-.book-tile { display: flex; flex-direction: column; min-width: 0; }
+.book-tile { position: relative; display: flex; flex-direction: column; min-width: 0; }
+.favorite-button {
+  display: inline-grid; place-items: center; flex: none; inline-size: 2.75rem; block-size: 2.75rem;
+  padding: 0; color: var(--ink); background: var(--surface); border: 1px solid var(--control); border-radius: 50%;
+}
+.favorite-button:hover, .favorite-button[aria-pressed="true"] { color: var(--danger); background: var(--paper); }
+.book-tile > .favorite-button { position: absolute; inset-block-start: var(--s2); inset-inline-end: var(--s2); }
 .book-tile a { display: block; color: var(--ink); text-decoration: none; }
 .book-tile a:hover h3 { text-decoration: underline; }
 .book-tile h3 { margin-block-start: .8rem; line-height: 1.25; }

@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { BookOpen, ChevronLeft, ChevronRight } from 'lucide-react';
+import { FavoriteButton } from './favorites';
 
 export const money = cents => new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(cents / 100);
 export const date = value => new Intl.DateTimeFormat('en-PH', { dateStyle: 'medium', timeZone: 'Asia/Manila' }).format(new Date(value));
@@ -82,15 +83,16 @@ export function Cover({ book, eager = false, className = '' }) {
       : <div className="cover-fallback"><BookOpen aria-hidden="true" /><span>Cover unavailable</span></div>}
   </div>;
 }
-export function BookTile({ book }) {
+export function BookTile({ book, showAvailability = true }) {
   const location = useLocation();
   return <article className="book-tile">
     <Link to={'/books/' + book._id} state={{ returnTo: location.pathname + location.search }}>
       <Cover book={book} />
       <h3>{book.title}</h3>
     </Link>
+    <FavoriteButton book={book} />
     <p className="book-author">{authors(book)}</p>
-    <div className="book-meta"><strong>{money(book.priceCents)}</strong><Availability book={book} /></div>
+    {showAvailability && <div className="book-meta"><strong>{money(book.priceCents)}</strong><Availability book={book} /></div>}
   </article>;
 }
 export function Availability({ book }) {
