@@ -1,10 +1,11 @@
 import { Component, useLayoutEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Search, ShoppingBag, UserRound } from 'lucide-react';
+import { Heart, Search, ShoppingBag, UserRound } from 'lucide-react';
 import { BrowserRouter, Link, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from './api';
 import { AccountProvider, AuthPage, Guard, ProfilePage, useAccount } from './account';
-import { Catalog, Detail, Home } from './catalog';
+import { Catalog, Detail, Favorites, Home } from './catalog';
+import { FavoritesProvider } from './favorites';
 import { CartPage, Checkout, OrderDetail, Orders } from './purchase';
 import { BookEditor, CategoryEditor, Dashboard, ManageBooks, ManageCategories } from './admin';
 import { Feedback, Heading, useAction } from './shared';
@@ -49,9 +50,9 @@ function Frame() {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (preference.matches || !main.animate) return;
     const entrance = main.animate([
-      { opacity: 0.72, transform: 'translateY(5px)' },
+      { opacity: 0.88, transform: 'translateY(3px)' },
       { opacity: 1, transform: 'none' },
-    ], { duration: 180, easing: 'cubic-bezier(0.2, 0, 0, 1)', id: 'folio-page-enter' });
+    ], { duration: 220, easing: 'cubic-bezier(0.2, 0, 0, 1)', id: 'folio-page-enter' });
     const stop = () => entrance.cancel();
     preference.addEventListener('change', stop);
     return () => {
@@ -73,12 +74,13 @@ function Frame() {
         <Link className="brand" to="/" aria-label="Folio home"><span className="brand-mark" aria-hidden="true"><i /><i /><i /></span>folio</Link>
         <nav className="main-nav" aria-label="Store">
           <NavLink to="/" end>Home</NavLink><NavLink to="/catalog">Catalog</NavLink>
-          {account.user?.role === 'admin' && <NavLink to="/admin">Admin</NavLink>}
-          {account.user?.role === 'customer' && <NavLink to="/orders">Orders</NavLink>}
+          <NavLink to="/favorites"><Heart size={17} aria-hidden="true" />Favorites</NavLink>
         </nav>
         {!pathname.startsWith('/admin') && <StoreSearch />}
         <nav className="account-nav" aria-label="Account">
           {account.user ? <>
+            {account.user.role === 'admin' && <NavLink to="/admin">Admin</NavLink>}
+            {account.user.role === 'customer' && <NavLink to="/orders">Orders</NavLink>}
             {account.user.role === 'customer' && <NavLink to="/cart"><ShoppingBag size={17} aria-hidden="true" /> Cart</NavLink>}
             <NavLink to="/profile">Profile</NavLink>
             <button className="button text" aria-disabled={action.pending} onClick={signOut}>{action.pending ? 'Signing out…' : 'Sign out'}</button>
@@ -107,8 +109,9 @@ function AdminFrame() {
     <Outlet />
   </>;
 }
-function App() {
-  return <BrowserRouter><AccountProvider><Routes>
+function StoreRoutes() {
+  const { user, loading } = useAccount();
+  return <FavoritesProvider userId={user?._id} loading={loading}><Routes>
     <Route element={<Frame />}>
       <Route index element={<Home />} />
       <Route path="catalog" element={<Catalog />} />
@@ -117,7 +120,10 @@ function App() {
       <Route path="register" element={<AuthPage key="register" register />} />
       <Route path="privacy" element={<Policies key="privacy" kind="privacy" />} />
       <Route path="terms" element={<Policies key="terms" kind="terms" />} />
-      <Route element={<Guard />}><Route path="profile" element={<ProfilePage />} /></Route>
+      <Route element={<Guard />}>
+        <Route path="profile" element={<ProfilePage />} />
+        <Route path="favorites" element={<Favorites />} />
+      </Route>
       <Route element={<Guard role="customer" />}>
         <Route path="cart" element={<CartPage />} />
         <Route path="checkout" element={<Checkout />} />
@@ -140,7 +146,10 @@ function App() {
       </Route>
       <Route path="*" element={<><Heading title="Page not found" /><Link to="/catalog">Browse the catalog</Link></>} />
     </Route>
-  </Routes></AccountProvider></BrowserRouter>;
+  </Routes></FavoritesProvider>;
+}
+function App() {
+  return <BrowserRouter><AccountProvider><StoreRoutes /></AccountProvider></BrowserRouter>;
 }
 class AppErrorBoundary extends Component {
   state = { failed: false };

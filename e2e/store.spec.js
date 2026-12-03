@@ -1,6 +1,43 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 const pass = 'e2e-password-only';
+test('favorites require sign-in and persist for the signed-in account', async ({ page }) => {
+  await page.goto('/catalog?q=How+to+Stop+Time');
+  const heart = page.getByRole('button', { name: 'Favorite How to Stop Time' });
+  await heart.click();
+  await expect(page).toHaveURL('/login');
+  await expect(page.getByText('Sign in to continue to your requested page.')).toBeVisible();
+  await page.getByRole('link', { name: 'Create an account' }).click();
+  await page.getByLabel('Full name').fill('Favorites Tester');
+  await page.getByLabel('Email').fill('favorites@example.test');
+  await page.getByLabel('Password').fill(pass);
+  await page.getByRole('checkbox').check();
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page).toHaveURL('/');
+
+  await page.goto('/catalog?q=How+to+Stop+Time');
+  await expect(heart).toHaveAttribute('aria-pressed', 'false');
+  await heart.click();
+  await expect(heart).toHaveAttribute('aria-pressed', 'true');
+
+  const storeNav = page.getByRole('navigation', { name: 'Store', exact: true });
+  await expect(storeNav.getByRole('link')).toHaveText(['Home', 'Catalog', 'Favorites']);
+  await storeNav.getByRole('link', { name: 'Favorites' }).click();
+  await page.reload();
+  await expect(heart).toHaveAttribute('aria-pressed', 'true');
+
+  await page.getByRole('link', { name: 'How to Stop Time', exact: true }).click();
+  await expect(heart).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('link', { name: 'Back to favorites' }).click();
+  await heart.click();
+  await expect(page.getByRole('heading', { name: 'No favorites yet' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'No favorites yet' })).toBeVisible();
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page).toHaveURL('/');
+  await storeNav.getByRole('link', { name: 'Favorites' }).click();
+  await expect(page).toHaveURL('/login');
+});
 test('E2E-04 page motion follows navigation and the reader’s motion preference', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.addInitScript(() => {
@@ -233,7 +270,7 @@ test('E2E-01 administrator CRUD and customer purchase with reload and fulfillmen
   await buyer.getByRole('button', { name: 'Place order' }).click();
   await expect(buyer.getByRole('heading', { name: 'Order received' })).toBeVisible();
   const orderId = new URL(buyer.url()).pathname.split('/')[2];
-  await buyer.getByRole('navigation', { name: 'Store' }).getByRole('link', { name: 'Orders' }).click();
+  await buyer.getByRole('navigation', { name: 'Account' }).getByRole('link', { name: 'Orders' }).click();
   await buyer.reload();
   await expect(buyer.getByRole('table', { name: 'Orders' }).locator('tbody tr')).toHaveCount(1);
   await admin.goto('/admin/orders/' + orderId);

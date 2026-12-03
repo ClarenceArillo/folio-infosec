@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Bookmark, ChevronLeft, ChevronRight, SlidersHorizontal } from 'lucide-react';
+import { Bookmark, ChevronLeft, ChevronRight, ShoppingCart, SlidersHorizontal } from 'lucide-react';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { api, RequestError, useResource } from './api';
 import { useAccount } from './account';
+import { FavoriteButton, useFavorites } from './favorites';
 import { authors, Availability, BookTile, Cover, Empty, Feedback, Field, Heading, money, Pager, parsePeso, Result, useAction } from './shared';
 
 function FeaturedBooks({ books }) {
@@ -18,7 +19,10 @@ function FeaturedBooks({ books }) {
         <h1 key={book._id}>{book.title}</h1><p className="feature-author">{authors(book)}</p>
         <div className="book-meta"><strong>{money(book.priceCents)}</strong><Availability book={book} /></div>
       </div>
-      <Link className="button" to={'/books/' + book._id} state={{ returnTo: location.pathname + location.search }}>View book</Link>
+      <div className="actions">
+        <Link className="button" to={'/books/' + book._id} state={{ returnTo: location.pathname + location.search }}>View book</Link>
+        <FavoriteButton book={book} />
+      </div>
     </div>
     <div className="feature-stage">
       <Cover key={book._id} book={book} eager />
@@ -58,7 +62,7 @@ export function Home() {
   const featureCount = Math.min(3, Math.max(1, (table.data?.length || 0) - 6));
   const shelf = category ? filtered : table;
   return <>
-    <div className="feature-slot"><Result resource={table} label="Loading featured books…">{books => books.length
+    <div className="feature-slot"><Result layout="feature" resource={table} label="Loading featured books…">{books => books.length
       ? <FeaturedBooks books={books.slice(0, featureCount)} />
       : <Heading title="Folio bookshop" />}</Result></div>
     <section className="home-section" aria-labelledby="shelf-title">
@@ -66,7 +70,7 @@ export function Home() {
         <Link to={category ? '/catalog?' + new URLSearchParams({ category }) : '/catalog'}>View catalog</Link></div>
       <Result resource={categories} label="Loading categories…">{items => items.length > 0 &&
         <ShelfFilters items={items} selected={category} onChange={value => setParams(value ? { shelf: value } : {})} />}</Result>
-      {!(table.error && !category) && <Result resource={shelf} label="Loading books…">{data => {
+      {!(table.error && !category) && <Result layout="books" resource={shelf} label="Loading books…">{data => {
         const books = category ? data.items.slice(0, 6) : data.slice(data.length > 1 ? featureCount : 0);
         return books.length ? <div className="book-grid">{books.map(book => <BookTile key={book._id} book={book} />)}</div>
           : <Empty title={category ? 'No books on this shelf' : 'The shelves are empty'}>
@@ -151,7 +155,7 @@ export function Catalog() {
       <Result resource={categories} label="Loading filters…">{items =>
         <Filters key={String(filters)} params={params} categories={items} onApply={setParams} />}</Result>
       <section aria-label="Catalog results" className="catalog-results">
-        <Result resource={results} label="Loading books…">{data => <>
+        <Result layout="books" resource={results} label="Loading books…">{data => <>
           <p className="result-count" role="status">{data.total} {data.total === 1 ? 'book' : 'books'}{params.get('q') && ' for “' + params.get('q') + '”'}</p>
           {data.items.length ? <div className="book-grid">{data.items.map(book => <BookTile key={book._id} book={book} />)}</div>
             : <Empty title={filters.size ? 'No books match your search' : 'The catalog is empty'}>
@@ -163,6 +167,21 @@ export function Catalog() {
     </div>
   </>;
 }
+export function Favorites() {
+  const { books } = useFavorites();
+  return <>
+    <Heading title="Favorites" />
+    {books.length ? <div className="book-grid">
+      {books.map(book => <BookTile key={book._id} book={book} showAvailability={false} />)}
+    </div> : <Empty title="No favorites yet">
+      <p>Tap the heart on any book to save it here.</p>
+      <Link to="/catalog">Browse the catalog</Link>
+    </Empty>}
+  </>;
+}
+
+const backLabels = { '/': 'Home', '/favorites': 'Back to favorites' };
+
 export function Detail() {
   const { id } = useParams();
   const resource = useResource('/books/' + id);
@@ -171,22 +190,26 @@ export function Detail() {
   const back = location.state?.returnTo ?? '/catalog';
   const action = useAction();
   return <>
-    <Link className="back" to={back}><ChevronLeft size={16} aria-hidden="true" />{back.split('?')[0] === '/' ? 'Home' : 'Back to catalog'}</Link>
-    <Result resource={resource}>{book =>
+    <Link className="back" to={back}><ChevronLeft size={16} aria-hidden="true" />{backLabels[back.split('?')[0]] ?? 'Back to catalog'}</Link>
+    <Result layout="detail" resource={resource}>{book =>
       <div className="book-details">
         <Cover book={book} eager />
         <div className="detail-copy">
           <p className="eyebrow">{book.category?.name}</p><h1>{book.title}</h1>
           {book.subtitle && <p className="subtitle">{book.subtitle}</p>}
           <p className="byline">{authors(book)}</p>
-          <div className="book-meta"><strong className="detail-price">{money(book.priceCents)}</strong><Availability book={book} /></div>
+          <div className="book-meta"><strong className="detail-price">{money(book.priceCents)}</strong>
+            <Availability book={book} /><FavoriteButton book={book} />
+          </div>
           {book.stock > 0 && user?.role === 'customer' && <form className="purchase" onSubmit={event => {
             event.preventDefault();
             const quantity = Number(new FormData(event.currentTarget).get('quantity'));
             action.run(() => api('/cart/items', { method: 'POST', body: { book: id, quantity } }), 'Added to your cart.');
           }}>
             <Field name="quantity" label="Quantity" type="number" min={1} max={Math.min(book.stock, 99)} defaultValue={1} required error={action.error?.fields.quantity} />
-            <button className="button" aria-disabled={action.pending}>{action.pending ? 'Adding…' : 'Add to cart'}</button>
+            <button className="button" aria-disabled={action.pending}>
+              <ShoppingCart size={18} aria-hidden="true" />{action.pending ? 'Adding…' : 'Add to cart'}
+            </button>
           </form>}
           {book.stock > 0 && !user && <Link className="button" to="/login" state={{ returnTo: location.pathname, required: true }}>Sign in to add to cart</Link>}
           <Feedback error={action.error} notice={action.notice} />

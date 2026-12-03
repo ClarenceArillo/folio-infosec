@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { BookOpen, ChevronLeft, ChevronRight } from 'lucide-react';
+import { FavoriteButton } from './favorites';
 
 export const money = cents => new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(cents / 100);
 export const date = value => new Intl.DateTimeFormat('en-PH', { dateStyle: 'medium', timeZone: 'Asia/Manila' }).format(new Date(value));
@@ -64,10 +65,23 @@ export function Field({ label, name, error, prefix = '', as: Element = 'input', 
     {error && <small className="field-error" id={id + '-error'}>{error}</small>}
   </div>;
 }
-export function Result({ resource, children, label = 'Loading…' }) {
+export function Skeleton({ label = 'Loading…', layout = 'lines' }) {
+  const lines = <div className="skeleton-lines"><i /><i /><i /></div>;
+  let shape = lines;
+  if (layout === 'books') {
+    shape = <div className="book-grid">{Array.from({ length: 6 }, (_, index) =>
+      <div key={index}><i className="skeleton-cover" />{lines}</div>)}</div>;
+  } else if (layout === 'feature' || layout === 'detail') {
+    shape = <div className={'skeleton-' + layout}><i className="skeleton-cover" />{lines}</div>;
+  }
+  return <div className="skeleton" role="status">
+    <span className="sr-only">{label}</span><div aria-hidden="true">{shape}</div>
+  </div>;
+}
+export function Result({ resource, children, label = 'Loading…', layout }) {
   if (resource.error) return <div className="empty"><Feedback error={resource.error} />
     <button className="button secondary" onClick={resource.retry}>Try again</button></div>;
-  if (!resource.data) return <p className="loading" role="status">{label}</p>;
+  if (!resource.data) return <Skeleton label={label} layout={layout} />;
   return <>{resource.loading && <p role="status" className="sr-only">Refreshing results…</p>}{children(resource.data)}</>;
 }
 export function Empty({ title, children }) {
@@ -82,15 +96,16 @@ export function Cover({ book, eager = false, className = '' }) {
       : <div className="cover-fallback"><BookOpen aria-hidden="true" /><span>Cover unavailable</span></div>}
   </div>;
 }
-export function BookTile({ book }) {
+export function BookTile({ book, showAvailability = true }) {
   const location = useLocation();
   return <article className="book-tile">
     <Link to={'/books/' + book._id} state={{ returnTo: location.pathname + location.search }}>
       <Cover book={book} />
       <h3>{book.title}</h3>
     </Link>
+    <FavoriteButton book={book} />
     <p className="book-author">{authors(book)}</p>
-    <div className="book-meta"><strong>{money(book.priceCents)}</strong><Availability book={book} /></div>
+    {showAvailability && <div className="book-meta"><strong>{money(book.priceCents)}</strong><Availability book={book} /></div>}
   </article>;
 }
 export function Availability({ book }) {

@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { api } from './api';
-import { Feedback, Field, Heading, useAction } from './shared';
+import { Feedback, Field, Heading, Skeleton, useAction } from './shared';
 import { policyVersion } from '../../shared/policies.js';
 
 const Account = createContext(null);
@@ -34,7 +34,7 @@ export function AccountProvider({ children }) {
 export function Guard({ role }) {
   const { user, loading, error, retry } = useAccount();
   const location = useLocation();
-  if (loading) return <p role="status">Checking your session…</p>;
+  if (loading) return <Skeleton label="Checking your session…" />;
   if (error) return <><Feedback error={error} /><button className="button" onClick={retry}>Retry session check</button></>;
   if (!user) return <Navigate to="/login" replace state={{ returnTo: location.pathname + location.search, required: true }} />;
   if (role && user.role !== role) return <><Heading title="Access restricted" /><Link to="/catalog">Browse the catalog</Link></>;
