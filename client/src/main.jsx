@@ -50,9 +50,9 @@ function Frame() {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (preference.matches || !main.animate) return;
     const entrance = main.animate([
-      { opacity: 0.72, transform: 'translateY(5px)' },
+      { opacity: 0.88, transform: 'translateY(3px)' },
       { opacity: 1, transform: 'none' },
-    ], { duration: 180, easing: 'cubic-bezier(0.2, 0, 0, 1)', id: 'folio-page-enter' });
+    ], { duration: 220, easing: 'cubic-bezier(0.2, 0, 0, 1)', id: 'folio-page-enter' });
     const stop = () => entrance.cancel();
     preference.addEventListener('change', stop);
     return () => {
@@ -109,18 +109,21 @@ function AdminFrame() {
     <Outlet />
   </>;
 }
-function App() {
-  return <BrowserRouter><AccountProvider><FavoritesProvider><Routes>
+function StoreRoutes() {
+  const { user, loading } = useAccount();
+  return <FavoritesProvider userId={user?._id} loading={loading}><Routes>
     <Route element={<Frame />}>
       <Route index element={<Home />} />
       <Route path="catalog" element={<Catalog />} />
-      <Route path="favorites" element={<Favorites />} />
       <Route path="books/:id" element={<Detail />} />
       <Route path="login" element={<AuthPage key="login" />} />
       <Route path="register" element={<AuthPage key="register" register />} />
       <Route path="privacy" element={<Policies key="privacy" kind="privacy" />} />
       <Route path="terms" element={<Policies key="terms" kind="terms" />} />
-      <Route element={<Guard />}><Route path="profile" element={<ProfilePage />} /></Route>
+      <Route element={<Guard />}>
+        <Route path="profile" element={<ProfilePage />} />
+        <Route path="favorites" element={<Favorites />} />
+      </Route>
       <Route element={<Guard role="customer" />}>
         <Route path="cart" element={<CartPage />} />
         <Route path="checkout" element={<Checkout />} />
@@ -143,7 +146,10 @@ function App() {
       </Route>
       <Route path="*" element={<><Heading title="Page not found" /><Link to="/catalog">Browse the catalog</Link></>} />
     </Route>
-  </Routes></FavoritesProvider></AccountProvider></BrowserRouter>;
+  </Routes></FavoritesProvider>;
+}
+function App() {
+  return <BrowserRouter><AccountProvider><StoreRoutes /></AccountProvider></BrowserRouter>;
 }
 class AppErrorBoundary extends Component {
   state = { failed: false };

@@ -65,10 +65,23 @@ export function Field({ label, name, error, prefix = '', as: Element = 'input', 
     {error && <small className="field-error" id={id + '-error'}>{error}</small>}
   </div>;
 }
-export function Result({ resource, children, label = 'Loading…' }) {
+export function Skeleton({ label = 'Loading…', layout = 'lines' }) {
+  const lines = <div className="skeleton-lines"><i /><i /><i /></div>;
+  let shape = lines;
+  if (layout === 'books') {
+    shape = <div className="book-grid">{Array.from({ length: 6 }, (_, index) =>
+      <div key={index}><i className="skeleton-cover" />{lines}</div>)}</div>;
+  } else if (layout === 'feature' || layout === 'detail') {
+    shape = <div className={'skeleton-' + layout}><i className="skeleton-cover" />{lines}</div>;
+  }
+  return <div className="skeleton" role="status">
+    <span className="sr-only">{label}</span><div aria-hidden="true">{shape}</div>
+  </div>;
+}
+export function Result({ resource, children, label = 'Loading…', layout }) {
   if (resource.error) return <div className="empty"><Feedback error={resource.error} />
     <button className="button secondary" onClick={resource.retry}>Try again</button></div>;
-  if (!resource.data) return <p className="loading" role="status">{label}</p>;
+  if (!resource.data) return <Skeleton label={label} layout={layout} />;
   return <>{resource.loading && <p role="status" className="sr-only">Refreshing results…</p>}{children(resource.data)}</>;
 }
 export function Empty({ title, children }) {

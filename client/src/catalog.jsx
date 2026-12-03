@@ -62,7 +62,7 @@ export function Home() {
   const featureCount = Math.min(3, Math.max(1, (table.data?.length || 0) - 6));
   const shelf = category ? filtered : table;
   return <>
-    <div className="feature-slot"><Result resource={table} label="Loading featured books…">{books => books.length
+    <div className="feature-slot"><Result layout="feature" resource={table} label="Loading featured books…">{books => books.length
       ? <FeaturedBooks books={books.slice(0, featureCount)} />
       : <Heading title="Folio bookshop" />}</Result></div>
     <section className="home-section" aria-labelledby="shelf-title">
@@ -70,7 +70,7 @@ export function Home() {
         <Link to={category ? '/catalog?' + new URLSearchParams({ category }) : '/catalog'}>View catalog</Link></div>
       <Result resource={categories} label="Loading categories…">{items => items.length > 0 &&
         <ShelfFilters items={items} selected={category} onChange={value => setParams(value ? { shelf: value } : {})} />}</Result>
-      {!(table.error && !category) && <Result resource={shelf} label="Loading books…">{data => {
+      {!(table.error && !category) && <Result layout="books" resource={shelf} label="Loading books…">{data => {
         const books = category ? data.items.slice(0, 6) : data.slice(data.length > 1 ? featureCount : 0);
         return books.length ? <div className="book-grid">{books.map(book => <BookTile key={book._id} book={book} />)}</div>
           : <Empty title={category ? 'No books on this shelf' : 'The shelves are empty'}>
@@ -155,7 +155,7 @@ export function Catalog() {
       <Result resource={categories} label="Loading filters…">{items =>
         <Filters key={String(filters)} params={params} categories={items} onApply={setParams} />}</Result>
       <section aria-label="Catalog results" className="catalog-results">
-        <Result resource={results} label="Loading books…">{data => <>
+        <Result layout="books" resource={results} label="Loading books…">{data => <>
           <p className="result-count" role="status">{data.total} {data.total === 1 ? 'book' : 'books'}{params.get('q') && ' for “' + params.get('q') + '”'}</p>
           {data.items.length ? <div className="book-grid">{data.items.map(book => <BookTile key={book._id} book={book} />)}</div>
             : <Empty title={filters.size ? 'No books match your search' : 'The catalog is empty'}>
@@ -191,7 +191,7 @@ export function Detail() {
   const action = useAction();
   return <>
     <Link className="back" to={back}><ChevronLeft size={16} aria-hidden="true" />{backLabels[back.split('?')[0]] ?? 'Back to catalog'}</Link>
-    <Result resource={resource}>{book =>
+    <Result layout="detail" resource={resource}>{book =>
       <div className="book-details">
         <Cover book={book} eager />
         <div className="detail-copy">

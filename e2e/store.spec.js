@@ -1,9 +1,21 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 const pass = 'e2e-password-only';
-test('visitors can save books, open them from favorites, and remove them after a reload', async ({ page }) => {
+test('favorites require sign-in and persist for the signed-in account', async ({ page }) => {
   await page.goto('/catalog?q=How+to+Stop+Time');
   const heart = page.getByRole('button', { name: 'Favorite How to Stop Time' });
+  await heart.click();
+  await expect(page).toHaveURL('/login');
+  await expect(page.getByText('Sign in to continue to your requested page.')).toBeVisible();
+  await page.getByRole('link', { name: 'Create an account' }).click();
+  await page.getByLabel('Full name').fill('Favorites Tester');
+  await page.getByLabel('Email').fill('favorites@example.test');
+  await page.getByLabel('Password').fill(pass);
+  await page.getByRole('checkbox').check();
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page).toHaveURL('/');
+
+  await page.goto('/catalog?q=How+to+Stop+Time');
   await expect(heart).toHaveAttribute('aria-pressed', 'false');
   await heart.click();
   await expect(heart).toHaveAttribute('aria-pressed', 'true');
@@ -21,6 +33,10 @@ test('visitors can save books, open them from favorites, and remove them after a
   await expect(page.getByRole('heading', { name: 'No favorites yet' })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('heading', { name: 'No favorites yet' })).toBeVisible();
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page).toHaveURL('/');
+  await storeNav.getByRole('link', { name: 'Favorites' }).click();
+  await expect(page).toHaveURL('/login');
 });
 test('E2E-04 page motion follows navigation and the reader’s motion preference', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
