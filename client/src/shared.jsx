@@ -87,9 +87,9 @@ export function Result({ resource, children, label = 'Loading…', layout }) {
 export function Empty({ title, children }) {
   return <section className="empty"><h2>{title}</h2>{children}</section>;
 }
-export function Cover({ book, eager = false, className = '' }) {
+export function Cover({ book, eager = false, className = '', ref }) {
   const [failedPath, setFailedPath] = useState(null);
-  return <div className={'cover ' + className} data-category={book.category?.slug}>
+  return <div ref={ref} className={'cover ' + className} data-category={book.category?.slug}>
     {book.coverPath && failedPath !== book.coverPath
       ? <img alt="" src={book.coverPath} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined}
           decoding="async" onError={() => setFailedPath(book.coverPath)} />

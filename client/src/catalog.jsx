@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
-import { Bookmark, ChevronLeft, ChevronRight, ShoppingCart, SlidersHorizontal } from 'lucide-react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Bookmark, Check, ChevronLeft, ChevronRight, ShoppingCart, SlidersHorizontal } from 'lucide-react';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { api, RequestError, useResource } from './api';
 import { useAccount } from './account';
+import { animateCartArrival } from './cart-arrival';
 import { FavoriteButton, useFavorites } from './favorites';
 import { authors, Availability, BookTile, Cover, Empty, Feedback, Field, Heading, money, Pager, parsePeso, Result, useAction } from './shared';
 
@@ -16,8 +17,10 @@ function FeaturedBooks({ books }) {
       <p className="feature-kicker"><Bookmark size={16} aria-hidden="true" /> Featured book
         {book.category?.name && <span>{book.category.name}</span>}</p>
       <div className="feature-info" aria-live="polite" aria-atomic="true">
-        <h1 key={book._id}>{book.title}</h1><p className="feature-author">{authors(book)}</p>
-        <div className="book-meta"><strong>{money(book.priceCents)}</strong><Availability book={book} /></div>
+        <div key={book._id} className="feature-edition">
+          <h1>{book.title}</h1><p className="feature-author">{authors(book)}</p>
+          <div className="book-meta"><strong>{money(book.priceCents)}</strong><Availability book={book} /></div>
+        </div>
       </div>
       <div className="actions">
         <Link className="button" to={'/books/' + book._id} state={{ returnTo: location.pathname + location.search }}>View book</Link>
@@ -182,18 +185,44 @@ export function Favorites() {
 
 const backLabels = { '/': 'Home', '/favorites': 'Back to favorites' };
 
+function AddToCart({ book, coverRef }) {
+  const action = useAction();
+  const button = useRef(null);
+  const cartLink = useRef(null);
+  useLayoutEffect(() => {
+    if (action.notice) return animateCartArrival(coverRef.current, button.current, cartLink.current);
+  }, [action.notice, coverRef]);
+  function submit(event) {
+    event.preventDefault();
+    const quantity = Number(new FormData(event.currentTarget).get('quantity'));
+    action.run(() => api('/cart/items', { method: 'POST', body: { book: book._id, quantity } }), 'Added to your cart.');
+  }
+  return <>
+    <form className="purchase" onSubmit={submit}>
+      <Field name="quantity" label="Quantity" type="number" min={1} max={Math.min(book.stock, 99)} defaultValue={1} required error={action.error?.fields.quantity} />
+      <button ref={button} className="button" aria-disabled={action.pending}>
+        {action.notice ? <Check className="cart-check" size={18} aria-hidden="true" /> : <ShoppingCart size={18} aria-hidden="true" />}
+        {action.pending ? 'Adding…' : 'Add to cart'}
+      </button>
+    </form>
+    <Feedback error={action.error} notice={action.notice} />
+    {action.error?.status === 0 && <p>Check your cart before adding this book again.</p>}
+    {(action.notice || action.error?.status === 0) && <Link ref={cartLink} className="view-cart" to="/cart">View cart</Link>}
+  </>;
+}
+
 export function Detail() {
   const { id } = useParams();
   const resource = useResource('/books/' + id);
   const { user } = useAccount();
   const location = useLocation();
   const back = location.state?.returnTo ?? '/catalog';
-  const action = useAction();
+  const coverRef = useRef(null);
   return <>
     <Link className="back" to={back}><ChevronLeft size={16} aria-hidden="true" />{backLabels[back.split('?')[0]] ?? 'Back to catalog'}</Link>
     <Result layout="detail" resource={resource}>{book =>
       <div className="book-details">
-        <Cover book={book} eager />
+        <Cover ref={coverRef} book={book} eager />
         <div className="detail-copy">
           <p className="eyebrow">{book.category?.name}</p><h1>{book.title}</h1>
           {book.subtitle && <p className="subtitle">{book.subtitle}</p>}
@@ -201,20 +230,8 @@ export function Detail() {
           <div className="book-meta"><strong className="detail-price">{money(book.priceCents)}</strong>
             <Availability book={book} /><FavoriteButton book={book} />
           </div>
-          {book.stock > 0 && user?.role === 'customer' && <form className="purchase" onSubmit={event => {
-            event.preventDefault();
-            const quantity = Number(new FormData(event.currentTarget).get('quantity'));
-            action.run(() => api('/cart/items', { method: 'POST', body: { book: id, quantity } }), 'Added to your cart.');
-          }}>
-            <Field name="quantity" label="Quantity" type="number" min={1} max={Math.min(book.stock, 99)} defaultValue={1} required error={action.error?.fields.quantity} />
-            <button className="button" aria-disabled={action.pending}>
-              <ShoppingCart size={18} aria-hidden="true" />{action.pending ? 'Adding…' : 'Add to cart'}
-            </button>
-          </form>}
+          {book.stock > 0 && user?.role === 'customer' && <AddToCart key={book._id} book={book} coverRef={coverRef} />}
           {book.stock > 0 && !user && <Link className="button" to="/login" state={{ returnTo: location.pathname, required: true }}>Sign in to add to cart</Link>}
-          <Feedback error={action.error} notice={action.notice} />
-          {action.error?.status === 0 && <p>Check your cart before adding this book again.</p>}
-          {(action.notice || action.error?.status === 0) && <Link to="/cart">View cart</Link>}
           <section className="about"><h2>About this book</h2><p className="description">{book.description || 'A description is unavailable.'}</p>
             <dl className="facts">
               {Object.entries({ ISBN: book.isbn, Publisher: book.publisher, Published: book.publishedDate,

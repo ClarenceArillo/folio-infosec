@@ -1,4 +1,4 @@
-import { Component, useLayoutEffect, useRef } from 'react';
+import { Component, startTransition, useLayoutEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Heart, Search, ShoppingBag, UserRound } from 'lucide-react';
 import { BrowserRouter, Link, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
@@ -50,9 +50,9 @@ function Frame() {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (preference.matches || !main.animate) return;
     const entrance = main.animate([
-      { opacity: 0.88, transform: 'translateY(3px)' },
+      { opacity: 0.94, transform: 'translateY(8px)' },
       { opacity: 1, transform: 'none' },
-    ], { duration: 220, easing: 'cubic-bezier(0.2, 0, 0, 1)', id: 'folio-page-enter' });
+    ], { duration: 360, easing: 'cubic-bezier(.22, 1, .36, 1)', id: 'folio-page-enter' });
     const stop = () => entrance.cancel();
     preference.addEventListener('change', stop);
     return () => {
@@ -63,8 +63,10 @@ function Frame() {
   async function signOut() {
     const result = await action.run(() => api('/auth/logout', { method: 'POST', body: {} }));
     if (result) {
-      account.setUser(null);
-      navigate('/', { state: { notice: 'Signed out.' } });
+      startTransition(() => {
+        account.setUser(null);
+        navigate('/', { state: { notice: 'Signed out.' } });
+      });
     }
   }
   return <>
@@ -81,7 +83,7 @@ function Frame() {
           {account.user ? <>
             {account.user.role === 'admin' && <NavLink to="/admin">Admin</NavLink>}
             {account.user.role === 'customer' && <NavLink to="/orders">Orders</NavLink>}
-            {account.user.role === 'customer' && <NavLink to="/cart"><ShoppingBag size={17} aria-hidden="true" /> Cart</NavLink>}
+            {account.user.role === 'customer' && <NavLink id="store-cart" to="/cart"><ShoppingBag size={17} aria-hidden="true" /> Cart</NavLink>}
             <NavLink to="/profile">Profile</NavLink>
             <button className="button text" aria-disabled={action.pending} onClick={signOut}>{action.pending ? 'Signing out…' : 'Sign out'}</button>
           </> : !account.loading && <NavLink to="/login"><UserRound size={17} aria-hidden="true" />Sign in</NavLink>}

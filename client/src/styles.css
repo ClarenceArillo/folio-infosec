@@ -45,6 +45,7 @@
   --s6: 2rem;
   --s7: 3rem;
   --radius: .4rem;
+  --ease-settle: cubic-bezier(.22, 1, .36, 1);
   font-family: var(--sans);
   color: var(--ink);
   background: var(--paper);
@@ -294,8 +295,6 @@ textarea { resize: vertical; }
 @media (prefers-reduced-motion: no-preference) {
   .skeleton > [aria-hidden] { animation: skeleton-pulse 1.6s ease-in-out infinite alternate; }
   @keyframes skeleton-pulse { from { opacity: .6; } to { opacity: 1; } }
-  .book-grid, .book-details, .front-table { transition: opacity 220ms ease-out; }
-  @starting-style { .book-grid, .book-details, .front-table { opacity: .7; } }
 }
 .announcement:empty { margin: 0; }
 .stack > .announcement:empty, .catalog-filters > .announcement:empty { display: none; }
@@ -310,6 +309,18 @@ textarea { resize: vertical; }
 .purchase, .quantity-form, .status-form { display: flex; flex-wrap: wrap; align-items: end; gap: var(--s3); }
 .purchase .field, .quantity-form .field { max-inline-size: 7rem; }
 .purchase { margin-block-end: var(--s4); }
+.purchase .button { min-inline-size: 8.75rem; }
+.view-cart { display: inline-block; }
+#store-cart svg { transform-box: fill-box; transform-origin: center; }
+.cart-flight {
+  position: fixed; z-index: 10; pointer-events: none; opacity: 0;
+  width: 2.75rem; height: 3.9rem; object-fit: contain;
+  filter: drop-shadow(0 4px 5px #18233540);
+}
+span.cart-flight {
+  width: 2.4rem; border-radius: 2px 4px 4px 2px; border-left: 4px solid var(--navy);
+  background: linear-gradient(90deg, var(--peach), var(--coral));
+}
 .about { max-inline-size: 68ch; border-block-start: 1px solid var(--line); padding-block-start: var(--s5); margin-block-start: var(--s6); }
 .description { white-space: pre-wrap; margin-block-start: var(--s3); }
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: var(--s4); padding-block: var(--s4); border-block-start: 1px solid var(--line); }
@@ -417,24 +428,37 @@ dialog .actions { justify-content: end; margin-block-start: var(--s4); }
   .store-search button { min-width: 1.75rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .front-table { transition: background-color 420ms ease, --lamp 420ms ease; }
-  .feature-stage > .cover { animation: jacket-arrive 480ms cubic-bezier(.16,1,.3,1); }
-  .feature-copy h1 { animation: title-arrive 340ms cubic-bezier(.16,1,.3,1); }
-  .book-tile .cover img { transition: transform 300ms cubic-bezier(.16,1,.3,1), filter 300ms ease; }
-  .book-tile a:focus-visible img { transform: translateY(-3px) rotate(-1deg); }
-  @media (hover: hover) {
-    .book-tile a:hover img { transform: translateY(-4px) rotate(-1.5deg); filter: drop-shadow(3px 7px 4px #18233536); }
+  .front-table { transition: background-color 520ms ease, --lamp 520ms ease; }
+  .feature-stage > .cover { animation: jacket-arrive 560ms var(--ease-settle); }
+  .feature-edition, .book-details, .book-grid > .book-tile {
+    animation: settle-in 420ms var(--ease-settle) backwards;
   }
-  .shelf-tabs a, .button { transition: background-color 120ms ease-out, color 120ms ease-out; }
+  .book-grid > .book-tile:nth-child(2) { animation-delay: 30ms; }
+  .book-grid > .book-tile:nth-child(3) { animation-delay: 60ms; }
+  .book-grid > .book-tile:nth-child(n+4) { animation-delay: 90ms; }
+  .book-tile .cover img { transition: transform 380ms var(--ease-settle); }
+  .book-tile a:focus-visible img { transform: translateY(-3px) scale(1.025); }
+  @media (hover: hover) and (pointer: fine) {
+    .book-tile a:hover img { transform: translateY(-3px) scale(1.025); }
+  }
+  .shelf-tabs a, .button, .favorite-button, .feature-controls button, .store-search button {
+    transition: background-color 180ms ease, color 180ms ease, scale 180ms var(--ease-settle);
+  }
+  :is(.button, .favorite-button, .feature-controls button):not(:disabled, [aria-disabled="true"]):active {
+    scale: .97;
+  }
+  .feedback.success { animation: settle-in 280ms var(--ease-settle); }
+  .cart-check path { stroke-dasharray: 24; animation: draw-check 320ms var(--ease-settle); }
 }
 @keyframes jacket-arrive {
   from { opacity: .65; transform: perspective(650px) translate(10px, 4px) rotateY(-15deg) rotate(2deg); }
   to { opacity: 1; transform: perspective(650px) translate(0) rotateY(0) rotate(5deg); }
 }
-@keyframes title-arrive {
-  from { opacity: .7; transform: translateY(4px); }
+@keyframes settle-in {
+  from { opacity: .94; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
 }
+@keyframes draw-check { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
