@@ -17,23 +17,22 @@
   --navy: #182335;
   --coral: #E15546;
   --peach: #EEAF9D;
-  --cream: #EAE4CC;
-  --paper: var(--cream);
-  --surface: color-mix(in srgb, var(--cream) 48%, white);
+  --surface: #FFFFFF;
+  --paper: #F6F7F9;
   --ink: var(--navy);
-  --muted: color-mix(in srgb, var(--navy) 77%, var(--cream));
+  --muted: color-mix(in srgb, var(--navy) 77%, var(--surface));
   --action: var(--navy);
   --hover: color-mix(in srgb, var(--navy) 80%, var(--coral));
   --accent: var(--coral);
   --secondary-ink: var(--navy);
   --focus: var(--navy);
-  --line: color-mix(in srgb, var(--navy) 18%, var(--cream));
-  --control: color-mix(in srgb, var(--navy) 58%, var(--cream));
-  --tint: color-mix(in srgb, var(--cream) 75%, var(--peach));
+  --line: color-mix(in srgb, var(--navy) 18%, var(--surface));
+  --control: color-mix(in srgb, var(--navy) 58%, var(--surface));
+  --tint: #E9EBEE;
   --display: var(--peach);
   --stage: var(--peach);
   --stage-side: var(--coral);
-  --stage-top: var(--cream);
+  --stage-top: var(--surface);
   --available: var(--navy);
   --danger: color-mix(in srgb, var(--coral) 50%, var(--navy));
   --sans: 'DM Sans', 'Segoe UI', Arial, sans-serif;
@@ -121,9 +120,9 @@ footer { border-block-start: 1px solid var(--line); padding-block: 1.1rem; color
 .button {
   display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-block-size: 2.65rem;
   border: 1px solid var(--action); background: var(--action); border-radius: var(--radius); padding: .52rem 1rem;
-  color: var(--cream); font-weight: 650; text-decoration: none; line-height: 1.35; text-align: center;
+  color: var(--surface); font-weight: 650; text-decoration: none; line-height: 1.35; text-align: center;
 }
-.button:hover { background: var(--hover); color: var(--cream); }
+.button:hover { background: var(--hover); color: var(--surface); }
 .button.secondary { background: var(--surface); color: var(--action); border-color: var(--control); }
 .button.secondary:hover, .button.text:hover { background: var(--tint); color: var(--action); }
 .button.text { background: transparent; color: var(--action); border-color: transparent; padding-inline: .55rem; }
@@ -141,14 +140,14 @@ footer { border-block-start: 1px solid var(--line); padding-block: 1.1rem; color
   --cloth: var(--navy);
   --lamp: var(--peach);
   --foil: var(--peach);
-  --on-cloth: var(--cream);
+  --on-cloth: var(--surface);
   display: grid; grid-template-columns: 1.04fr 1fr; min-height: 20rem;
   border-radius: .85rem; overflow: clip; color: var(--on-cloth); background-color: var(--cloth);
   background-image: linear-gradient(112deg, #18233560, transparent 64%),
-    radial-gradient(ellipse at 85% 9%, #EAE4CC20, transparent 65%);
+    radial-gradient(ellipse at 85% 9%, #FFFFFF20, transparent 65%);
 }
-.front-table[data-edition="1"] { --cloth: color-mix(in srgb, var(--navy) 82%, var(--coral)); --lamp: var(--coral); --foil: var(--cream); }
-.front-table[data-edition="2"] { --cloth: var(--navy); --lamp: var(--cream); --foil: var(--peach); }
+.front-table[data-edition="1"] { --cloth: color-mix(in srgb, var(--navy) 82%, var(--coral)); --lamp: var(--coral); --foil: var(--surface); }
+.front-table[data-edition="2"] { --cloth: var(--navy); --lamp: var(--surface); --foil: var(--peach); }
 .front-table :focus-visible { outline-color: var(--foil); }
 .front-table .availability { color: var(--on-cloth); }
 .front-table .feature-copy .button { background: var(--foil); color: var(--navy); border-color: transparent; }
@@ -179,7 +178,7 @@ footer { border-block-start: 1px solid var(--line); padding-block: 1.1rem; color
 .feature-author { font-size: clamp(1.07rem, 1.6vw, 1.4rem); margin: .6rem 0 1.05rem; }
 .feature-copy .book-meta { margin-bottom: var(--s4); }
 .feature-copy .button { padding-inline: 1.45rem; }
-.feature-stage { isolation: isolate; position: relative; overflow: hidden; display: grid; place-items: center; min-width: 0; background: radial-gradient(ellipse at 57% 22%, #EAE4CC3D, transparent 63%), linear-gradient(110deg, transparent, var(--lamp)); padding: 1.65rem 1rem 3.4rem; }
+.feature-stage { isolation: isolate; position: relative; overflow: hidden; display: grid; place-items: center; min-width: 0; background: radial-gradient(ellipse at 57% 22%, #FFFFFF3D, transparent 63%), linear-gradient(110deg, transparent, var(--lamp)); padding: 1.65rem 1rem 3.4rem; }
 /* The shelf planes give the jacket a surface to stand on. */
 .feature-stage::before, .feature-stage::after { content: ''; position: absolute; z-index: -1; inset: 38% -1px -1px; background: linear-gradient(100deg, transparent, var(--lamp) 45%, var(--foil) 135%); clip-path: polygon(0 78%, 100% 6%, 100% 100%, 0 100%); }
 .feature-stage::after { inset-block-start: 50%; background: linear-gradient(165deg, var(--lamp), var(--cloth)); clip-path: polygon(0 94%, 100% 20%, 100% 100%, 0 100%); }
@@ -193,7 +192,7 @@ footer { border-block-start: 1px solid var(--line); padding-block: 1.1rem; color
 }
 .feature-stage > .cover:has(img)::after {
   content: ''; pointer-events: none; position: absolute; inset: 0 auto 0 0; width: 6%;
-  background: linear-gradient(90deg, #18233533, #EAE4CC33 36%, transparent 65%, #18233524 85%, transparent);
+  background: linear-gradient(90deg, #18233533, #FFFFFF33 36%, transparent 65%, #18233524 85%, transparent);
 }
 .feature-stage .cover-fallback { aspect-ratio: 2/3; height: 100%; background: var(--display); padding: var(--s3); border: 1px solid var(--control); }
 .feature-controls {
@@ -232,12 +231,12 @@ footer { border-block-start: 1px solid var(--line); padding-block: 1.1rem; color
 .cover img { inline-size: 100%; block-size: 100%; min-height: 0; object-fit: contain; filter: drop-shadow(1px 3px 2px #18233526); }
 .book-tile .cover, .book-details > .cover {
   --mount: var(--tint);
-  background: linear-gradient(145deg, #EAE4CC99 0%, transparent 60%, #1823350e), var(--mount);
+  background: linear-gradient(145deg, #FFFFFF99 0%, transparent 60%, #1823350e), var(--mount);
   box-shadow: inset 0 0 0 1px #1823350a;
 }
 .cover:is([data-category="fiction"], [data-category="mystery"]) { --mount: var(--peach); }
-.cover:is([data-category="cooking"], [data-category="fantasy"]) { --mount: color-mix(in srgb, var(--cream) 78%, var(--navy)); }
-.cover:is([data-category="romance"], [data-category="history"]) { --mount: color-mix(in srgb, var(--peach) 62%, var(--cream)); }
+.cover:is([data-category="cooking"], [data-category="fantasy"]) { --mount: color-mix(in srgb, var(--surface) 78%, var(--navy)); }
+.cover:is([data-category="romance"], [data-category="history"]) { --mount: color-mix(in srgb, var(--peach) 62%, var(--surface)); }
 .cover-fallback { display: grid; place-items: center; text-align: center; color: var(--muted); gap: .35rem; font-size: .875rem; }
 .availability { color: var(--available); font-size: .875rem; }
 .availability::before { content: ''; display: inline-block; width: .4rem; height: .4rem; margin-inline-end: .35rem; border: 1px solid currentColor; border-radius: 50%; background: currentColor; vertical-align: .12em; }
