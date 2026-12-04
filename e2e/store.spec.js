@@ -71,6 +71,50 @@ test('E2E-04 page motion follows navigation and the reader’s motion preference
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('How to Stop Time');
   expect(await page.evaluate(() => window.pageEntrances)).toEqual([detailPath, '/catalog']);
 });
+test('cart animation follows a successful add and respects reduced motion', async ({ page }) => {
+  await page.route('**/api/profile', route => route.fulfill({ json: { _id: 'reader', role: 'customer' } }));
+  await page.route('**/api/cart/items', route => route.fulfill({ json: { items: [] } }));
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/catalog?q=How+to+Stop+Time');
+  await page.getByRole('link', { name: 'How to Stop Time', exact: true }).click();
+  const add = page.getByRole('button', { name: 'Add to cart', exact: true });
+  await expect(add).toBeVisible();
+  await page.evaluate(() => {
+    window.cartFlights = [];
+    new MutationObserver(records => {
+      for (const record of records) {
+        for (const node of record.addedNodes) {
+          if (!node.classList?.contains('cart-flight')) continue;
+          const button = document.querySelector('.purchase button').getBoundingClientRect();
+          window.cartFlights.push(Math.hypot(
+            parseFloat(node.style.left) - (button.left + button.width / 2),
+            parseFloat(node.style.top) - (button.top + button.height / 2),
+          ));
+        }
+      }
+    }).observe(document.body, { childList: true });
+  });
+  await add.click();
+  await expect.poll(() => page.evaluate(() => window.cartFlights)).toEqual([expect.closeTo(0, 0)]);
+  await expect(page.locator('.cart-flight')).toHaveCount(0);
+
+  await page.setViewportSize({ width: 390, height: 700 });
+  await add.evaluate(button => button.scrollIntoView({ block: 'center' }));
+  await expect(page.locator('#store-cart')).not.toBeInViewport();
+  await add.click();
+  await expect.poll(() => page.evaluate(() => window.cartFlights)).toEqual([expect.closeTo(0, 0), expect.closeTo(0, 0)]);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('.cart-flight')).toHaveCount(0);
+  await add.click();
+  await expect(page.getByText('Added to your cart.')).toBeVisible();
+  expect(await page.evaluate(() => window.cartFlights.length)).toBe(2);
+
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.route('**/api/cart/items', route => route.abort());
+  await add.click();
+  await expect(page.getByRole('alert')).toBeVisible();
+  expect(await page.evaluate(() => window.cartFlights.length)).toBe(2);
+});
 test('E2E-03 featured books, shelf navigation, recovery and responsive home', async ({ page }, info) => {
   await page.goto('/');
   const feature = page.getByRole('region', { name: 'Featured books' });
