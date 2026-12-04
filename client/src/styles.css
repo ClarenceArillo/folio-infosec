@@ -203,10 +203,16 @@ footer { border-block-start: 1px solid var(--line); padding-block: 1.1rem; color
 .home-section { margin-block-start: clamp(1.7rem, 3.2vw, 2.75rem); }
 .section-title { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: var(--s3); }
 .section-title > a { font-size: .94rem; padding-block: .35rem; color: var(--secondary-ink); }
-.shelf-tabs { display: flex; flex-wrap: wrap; gap: .1rem .25rem; margin: var(--s3) 0 var(--s5); padding-block-end: .7rem; border-block-end: 1px solid var(--line); }
-.shelf-tabs a { display: inline-flex; align-items: center; min-height: 2.45rem; padding: .3rem .72rem; border-radius: var(--radius); color: var(--muted); font-size: .94rem; text-decoration: none; }
-.shelf-tabs a:hover { background: var(--tint); color: var(--ink); }
-.shelf-tabs a[aria-current] { color: var(--secondary-ink); background: var(--display); box-shadow: inset 0 -2px var(--secondary-ink); }
+.shelf-tabs {
+  display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.25rem 0 1.75rem;
+}
+.shelf-tabs a {
+  display: inline-flex; align-items: center; min-height: 2.75rem; max-width: 100%;
+  padding: .5rem 1.15rem; border: 1px solid var(--line); border-radius: 2rem;
+  background: var(--surface); color: var(--ink); font-size: .94rem; text-decoration: none; overflow-wrap: anywhere;
+}
+.shelf-tabs a:hover { background: var(--tint); border-color: var(--control); }
+.shelf-tabs a[aria-current] { background: var(--peach); color: var(--navy); border-color: var(--navy); }
 .home-section .shelf-select { display: none; }
 .book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr)); gap: 1.8rem 1.15rem; }
 .home-section .book-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -382,8 +388,8 @@ dialog .actions { justify-content: end; margin-block-start: var(--s4); }
   .catalog-layout, .purchase-layout, .dashboard-grid { grid-template-columns: minmax(0, 1fr); }
   .filter-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .shelf-tabs { display: none; }
-  .home-section .shelf-select { margin: var(--s3) 0 var(--s4); display: flex; align-items: center; flex-wrap: wrap; gap: var(--s3); }
-  .shelf-select select { width: auto; max-width: 100%; }
+  .home-section .shelf-select { display: grid; gap: .5rem; max-width: 24rem; margin: 1.25rem 0 1.75rem; }
+  .shelf-select select { width: 100%; min-height: 2.75rem; }
   .book-details { grid-template-columns: minmax(0, 1fr); }
   .book-details > .cover { max-width: 13rem; }
 }
